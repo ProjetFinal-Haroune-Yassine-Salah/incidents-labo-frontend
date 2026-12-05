@@ -13,6 +13,7 @@
   --couleur-surface: #ffffff;
   --couleur-bordure: #e2e8f0;
   --couleur-danger: #dc2626;
+  --couleur-danger-fond: #fee2e2;
   --couleur-succes: #16a34a;
   --couleur-avertissement: #d97706;
   --rayon-bordure: 10px;
@@ -252,4 +253,42 @@ body {
 .etat-erreur {
   color: var(--couleur-danger);
   font-weight: 600;
+}
+
+.alerte-poste {
+  padding: 0.75rem 1rem;
+  border-radius: var(--rayon-bordure);
+  border: 1px solid var(--couleur-danger);
+  background-color: var(--couleur-danger-fond);
+  color: var(--couleur-danger);
+  margin: 0.75rem 0;
+}
+
+.section-historique {
+  margin-top: 2rem;
+}
+
+.chronologie-statuts {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.chronologie-statuts__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
+  background-color: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-bordure);
+}
+
+.chronologie-statuts__date {
+  color: var(--couleur-texte-attenue);
+  font-size: 0.85rem;
 }
