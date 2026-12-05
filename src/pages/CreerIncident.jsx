@@ -43,6 +43,9 @@ export default function CreerIncident() {
     }
   }
 
+  const posteSelectionne = postes.find((p) => String(p.id) === String(posteId));
+  const posteEstHorsService = posteSelectionne?.etat === 'HORS_SERVICE';
+
   return (
     <section>
       <h1>Signaler un incident</h1>
@@ -64,11 +67,17 @@ export default function CreerIncident() {
             <option value="">— Sélectionner un poste —</option>
             {postes.map((poste) => (
               <option key={poste.id} value={poste.id}>
-                Poste {poste.numero} ({poste.etat})
+                {poste.numero} ({poste.etat})
               </option>
             ))}
           </select>
         </label>
+
+        {posteEstHorsService && (
+          <p className="alerte-poste" role="status">
+            Attention : ce poste est déjà <strong>HORS_SERVICE</strong>.
+          </p>
+        )}
 
         <label>
           Priorité
