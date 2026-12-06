@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { BadgeEtatPoste } from '../components/Badges';
 import EntetePage from '../components/EntetePage';
 import Chargement, { MessageErreur } from '../components/EtatsAffichage';
-import { IconeAjouter, IconeFleche, IconePoste, IconeRetour } from '../components/Icones';
+import { IconeAjouter, IconeFleche, IconePoste, IconeRetour, IconeStatistiques } from '../components/Icones';
 
 export default function ListePostes() {
   const { localId } = useParams();
@@ -36,6 +36,12 @@ export default function ListePostes() {
         }
         titre={`Postes — ${local.nom}`}
         sousTitre={`${local.batiment} · ${enService}/${postes.length} poste(s) en service`}
+        actions={
+          <Link to={`/statistiques?localId=${local.id}`} className="bouton">
+            <IconeStatistiques />
+            Statistiques du local
+          </Link>
+        }
       />
 
       {postes.length === 0 ? (

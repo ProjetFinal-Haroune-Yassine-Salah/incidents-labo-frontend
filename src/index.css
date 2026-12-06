@@ -761,6 +761,69 @@ body {
   font-size: 0.82rem;
 }
 
+/* ---------- Statistiques par local ---------- */
+.champs-filtres--large {
+  grid-template-columns: minmax(260px, 420px);
+}
+
+.grille-statistiques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.carte-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-bordure);
+  padding: 1.25rem;
+  box-shadow: var(--ombre-panneau);
+}
+
+.carte-stat--primaire {
+  border-color: rgba(34, 211, 238, 0.4);
+  background: linear-gradient(150deg, rgba(34, 211, 238, 0.1), var(--couleur-surface) 60%);
+}
+
+.carte-stat__icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--couleur-primaire);
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.carte-stat__valeur {
+  font-size: 2.1rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--couleur-primaire);
+}
+
+.carte-stat__valeur--texte {
+  font-size: 1.55rem;
+  overflow-wrap: anywhere;
+}
+
+.carte-stat h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.carte-stat p {
+  margin: 0;
+  color: var(--couleur-texte-attenue);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
 /* ---------- États ---------- */
 .etat {
   display: flex;

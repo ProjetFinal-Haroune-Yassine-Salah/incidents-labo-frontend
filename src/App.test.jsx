@@ -41,4 +41,19 @@ describe('App et BarreNavigation', () => {
     expect(screen.getByRole('link', { name: 'Incidents' }).className).toContain('lien-nav--actif');
     expect(await screen.findByRole('heading', { name: 'Incidents' })).toBeTruthy();
   });
+
+  it('rend la page Statistiques sur la route /statistiques', async () => {
+    vi.spyOn(api, 'listerLocaux').mockResolvedValue([]);
+
+    render(
+      <MemoryRouter initialEntries={['/statistiques']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Statistiques' }).className).toContain(
+      'lien-nav--actif',
+    );
+    expect(await screen.findByRole('heading', { name: 'Statistiques par local' })).toBeTruthy();
+  });
 });

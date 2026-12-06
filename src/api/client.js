@@ -62,6 +62,7 @@ export const api = {
   // Locaux
   listerLocaux: () => appel('/locaux'),
   trouverLocal: (id) => appel(`/locaux/${id}`),
+  statistiquesLocal: (id) => appel(`/locaux/${id}/statistiques`),
 
   // Postes
   listerPostes: (localId) => appel(localId ? `/postes?localId=${localId}` : '/postes'),
