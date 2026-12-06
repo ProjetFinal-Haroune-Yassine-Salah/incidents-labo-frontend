@@ -110,6 +110,7 @@ describe('api client', () => {
 
     await api.listerLocaux();
     await api.trouverLocal(3);
+    await api.statistiquesLocal(3);
     await api.listerPostes();
     await api.listerPostes(2);
     await api.trouverPoste(5);
@@ -120,6 +121,7 @@ describe('api client', () => {
     await api.changerStatutIncident(7, 'EN_COURS');
     await api.assignerTechnicien(7, 'Alice');
 
+    expect(fetchMock).toHaveBeenCalledWith('/api/locaux/3/statistiques', expect.any(Object));
     expect(fetchMock).toHaveBeenCalledWith('/api/postes?localId=2', expect.any(Object));
     expect(fetchMock).toHaveBeenCalledWith('/api/incidents/7/historique', expect.any(Object));
     expect(fetchMock).toHaveBeenCalledWith(
