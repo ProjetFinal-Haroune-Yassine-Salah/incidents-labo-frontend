@@ -1,9 +1,10 @@
 import { Link, NavLink } from 'react-router-dom';
-import { IconeAjouter, IconeIncidents, IconeLocaux } from './Icones';
+import { IconeAjouter, IconeIncidents, IconeLocaux, IconeStatistiques } from './Icones';
 
 const liens = [
   { to: '/', libelle: 'Locaux', Icone: IconeLocaux, fin: true },
   { to: '/incidents', libelle: 'Incidents', Icone: IconeIncidents },
+  { to: '/statistiques', libelle: 'Statistiques', Icone: IconeStatistiques },
 ];
 
 export default function BarreNavigation() {

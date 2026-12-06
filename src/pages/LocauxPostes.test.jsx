@@ -27,6 +27,9 @@ describe('ListeLocaux et ListePostes', () => {
     expect(await screen.findByText('2 locaux suivis')).toBeTruthy();
     expect(screen.getByText('S-021')).toBeTruthy();
     expect(screen.getByText('R-105Lab')).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Statistiques' })[0].getAttribute('href')).toBe(
+      '/statistiques?localId=1',
+    );
   });
 
   it('affiche un message erreur quand le chargement des locaux echoue', async () => {
@@ -67,6 +70,9 @@ describe('ListeLocaux et ListePostes', () => {
     expect(screen.getByText('HORS_SERVICE')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Signaler un problème' })[0].getAttribute('href')).toBe(
       '/incidents/nouveau?posteId=10',
+    );
+    expect(screen.getByRole('link', { name: 'Statistiques du local' }).getAttribute('href')).toBe(
+      '/statistiques?localId=1',
     );
   });
 

@@ -4,6 +4,7 @@ import { IconePulse } from './components/Icones';
 import ListeLocaux from './pages/ListeLocaux';
 import ListePostes from './pages/ListePostes';
 import ListeIncidents from './pages/ListeIncidents';
+import StatistiquesLocal from './pages/StatistiquesLocal';
 import CreerIncident from './pages/CreerIncident';
 import DetailIncident from './pages/DetailIncident';
 
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/" element={<ListeLocaux />} />
             <Route path="/locaux/:localId/postes" element={<ListePostes />} />
             <Route path="/incidents" element={<ListeIncidents />} />
+            <Route path="/statistiques" element={<StatistiquesLocal />} />
             <Route path="/incidents/nouveau" element={<CreerIncident />} />
             <Route path="/incidents/:id" element={<DetailIncident />} />
           </Routes>
