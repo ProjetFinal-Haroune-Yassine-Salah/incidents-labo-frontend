@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
-import Chargement, { MessageErreur } from '../components/EtatsAffichage';
+import { BadgePriorite, BadgeStatut } from '../components/Badges';
+import EntetePage from '../components/EntetePage';
+import Chargement, { EtatVide, MessageErreur } from '../components/EtatsAffichage';
+import { IconeAjouter, IconeFleche, IconeIncidents, IconeTelecharger } from '../components/Icones';
+import { LIBELLES_PRIORITE, LIBELLES_STATUT } from '../libelles';
+
+const STATUTS = Object.keys(LIBELLES_STATUT);
+const PRIORITES = Object.keys(LIBELLES_PRIORITE);
 
 export default function ListeIncidents() {
   const [incidents, setIncidents] = useState(null);
@@ -27,10 +34,7 @@ export default function ListeIncidents() {
     });
   }, [incidents, filtreStatut, filtrePriorite]);
 
-  if (erreur) return <MessageErreur message={erreur} />;
-  if (!incidents) return <Chargement />;
-
-  async function exporterCsv() {
+  async function telechargerCsv() {
     setErreurExport(null);
     setExportEnCours(true);
     try {
@@ -53,69 +57,93 @@ export default function ListeIncidents() {
     }
   }
 
+  if (erreur) return <MessageErreur message={erreur} />;
+  if (!incidents) return <Chargement />;
+
   return (
     <section>
-      <div className="entete-page">
-        <h1>Incidents</h1>
-        <div className="actions-entete">
-          <button
-            type="button"
-            className="bouton bouton--secondaire"
-            onClick={exporterCsv}
-            disabled={exportEnCours}
-          >
-            {exportEnCours ? 'Export…' : 'Exporter en CSV'}
-          </button>
-          <Link className="bouton bouton--principal" to="/incidents/nouveau">
-            + Signaler un incident
-          </Link>
-        </div>
-      </div>
+      <EntetePage
+        titre="Incidents"
+        sousTitre="Suivez les signalements du signalement initial jusqu’à la clôture."
+        actions={
+          <>
+            <button
+              type="button"
+              className="bouton"
+              onClick={telechargerCsv}
+              disabled={exportEnCours}
+            >
+              <IconeTelecharger taille={18} />
+              {exportEnCours ? 'Export…' : 'Exporter en CSV'}
+            </button>
+            <Link to="/incidents/nouveau" className="bouton bouton--principal">
+              <IconeAjouter />
+              Signaler un incident
+            </Link>
+          </>
+        }
+      />
 
       {erreurExport && <MessageErreur message={erreurExport} />}
 
-      <div className="barre-filtres">
-        <label>
-          Statut
-          <select value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)}>
-            <option value="TOUS">Tous</option>
-            <option value="OUVERT">Ouvert</option>
-            <option value="ASSIGNE">Assigné</option>
-            <option value="EN_COURS">En cours</option>
-            <option value="RESOLU">Résolu</option>
-            <option value="FERME">Fermé</option>
-          </select>
-        </label>
-        <label>
-          Priorité
-          <select value={filtrePriorite} onChange={(e) => setFiltrePriorite(e.target.value)}>
-            <option value="TOUTES">Toutes</option>
-            <option value="HAUTE">Haute</option>
-            <option value="MOYENNE">Moyenne</option>
-            <option value="BASSE">Basse</option>
-          </select>
-        </label>
+      <div className="panneau-filtres">
+        <div className="panneau-filtres__titre">
+          <IconeIncidents />
+          <span>Filtres rapides</span>
+        </div>
+        <div className="champs-filtres">
+          <label>
+            Statut
+            <select value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)}>
+              <option value="TOUS">Tous les statuts</option>
+              {STATUTS.map((statut) => (
+                <option key={statut} value={statut}>
+                  {LIBELLES_STATUT[statut]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Priorité
+            <select value={filtrePriorite} onChange={(e) => setFiltrePriorite(e.target.value)}>
+              <option value="TOUTES">Toutes les priorités</option>
+              {PRIORITES.map((priorite) => (
+                <option key={priorite} value={priorite}>
+                  {LIBELLES_PRIORITE[priorite]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
-      {incidentsFiltres.length === 0 && (
-        <p className="etat-info">Aucun incident ne correspond aux filtres sélectionnés.</p>
-      )}
+      <div className="resultats-compteur">
+        {incidentsFiltres.length} incident{incidentsFiltres.length > 1 ? 's' : ''} affiché
+        {incidentsFiltres.length > 1 ? 's' : ''}
+      </div>
 
-      <ul className="liste-cartes">
-        {incidentsFiltres.map((incident) => (
-          <li key={incident.id} className="carte">
-            <Link to={`/incidents/${incident.id}`}>
-              <h2>{incident.description}</h2>
-              <p>
-                <span className={`badge badge--priorite-${incident.priorite?.toLowerCase()}`}>
-                  {incident.priorite}
-                </span>{' '}
-                <span className="badge">{incident.statut}</span>
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {incidentsFiltres.length === 0 ? (
+        <EtatVide
+          titre="Aucun incident"
+          message="Aucun incident ne correspond aux filtres sélectionnés."
+        />
+      ) : (
+        <ul className="liste-incidents">
+          {incidentsFiltres.map((incident) => (
+            <li key={incident.id} className="ligne-incident">
+              <Link to={`/incidents/${incident.id}`} className="ligne-incident__lien">
+                <span className="ligne-incident__id">#{incident.id}</span>
+                <span className="ligne-incident__description">{incident.description}</span>
+                <span className="ligne-incident__badges">
+                  <BadgePriorite priorite={incident.priorite} />
+                  <BadgeStatut statut={incident.statut} />
+                </span>
+                <IconeFleche taille={18} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
