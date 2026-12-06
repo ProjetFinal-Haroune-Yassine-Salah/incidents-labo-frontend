@@ -68,7 +68,7 @@ export const api = {
   trouverPoste: (id) => appel(`/postes/${id}`),
 
   // Incidents
-  listerIncidents: () => appel('/incidents'),
+  listerIncidents: (filtres = {}) => appel(`/incidents${construireRequete(filtres)}`),
   trouverIncident: (id) => appel(`/incidents/${id}`),
   // Historique horodaté des transitions de statut d'un incident (Feature #1)
   listerHistoriqueIncident: (id) => appel(`/incidents/${id}/historique`),
