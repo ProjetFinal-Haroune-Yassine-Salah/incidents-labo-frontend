@@ -29,6 +29,7 @@ describe('App et BarreNavigation', () => {
   });
 
   it('active le lien Incidents sur la route /incidents', async () => {
+    vi.spyOn(api, 'listerLocaux').mockResolvedValue([]);
     vi.spyOn(api, 'listerIncidents').mockResolvedValue([]);
 
     render(
