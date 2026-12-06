@@ -33,6 +33,9 @@ jobs:
       - name: Vérifier le lint
         run: npm run lint
 
+      - name: Exécuter les tests et générer la couverture
+        run: npm run test:coverage
+
       - name: Construire l'application
         run: npm run build
 
@@ -53,6 +56,10 @@ jobs:
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
             -Dsonar.host.url=https://sonarcloud.io
             -Dsonar.sources=src
+            -Dsonar.exclusions=**/*.test.js,**/*.test.jsx
+            -Dsonar.tests=src
+            -Dsonar.test.inclusions=**/*.test.js,**/*.test.jsx
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.sourceEncoding=UTF-8
             -Dsonar.qualitygate.wait=true
 

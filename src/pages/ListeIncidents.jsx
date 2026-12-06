@@ -6,6 +6,8 @@ import Chargement, { MessageErreur } from '../components/EtatsAffichage';
 export default function ListeIncidents() {
   const [incidents, setIncidents] = useState(null);
   const [erreur, setErreur] = useState(null);
+  const [erreurExport, setErreurExport] = useState(null);
+  const [exportEnCours, setExportEnCours] = useState(false);
   const [filtreStatut, setFiltreStatut] = useState('TOUS');
   const [filtrePriorite, setFiltrePriorite] = useState('TOUTES');
 
@@ -28,14 +30,49 @@ export default function ListeIncidents() {
   if (erreur) return <MessageErreur message={erreur} />;
   if (!incidents) return <Chargement />;
 
+  async function exporterCsv() {
+    setErreurExport(null);
+    setExportEnCours(true);
+    try {
+      const blob = await api.exporterIncidentsCsv({
+        statut: filtreStatut === 'TOUS' ? null : filtreStatut,
+        priorite: filtrePriorite === 'TOUTES' ? null : filtrePriorite,
+      });
+      const url = URL.createObjectURL(blob);
+      const lien = document.createElement('a');
+      lien.href = url;
+      lien.download = 'incidents.csv';
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setErreurExport(e.message);
+    } finally {
+      setExportEnCours(false);
+    }
+  }
+
   return (
     <section>
       <div className="entete-page">
         <h1>Incidents</h1>
-        <Link className="bouton bouton--principal" to="/incidents/nouveau">
-          + Signaler un incident
-        </Link>
+        <div className="actions-entete">
+          <button
+            type="button"
+            className="bouton bouton--secondaire"
+            onClick={exporterCsv}
+            disabled={exportEnCours}
+          >
+            {exportEnCours ? 'Export…' : 'Exporter en CSV'}
+          </button>
+          <Link className="bouton bouton--principal" to="/incidents/nouveau">
+            + Signaler un incident
+          </Link>
+        </div>
       </div>
+
+      {erreurExport && <MessageErreur message={erreurExport} />}
 
       <div className="barre-filtres">
         <label>
