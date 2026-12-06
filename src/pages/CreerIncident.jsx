@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
+import EntetePage from '../components/EntetePage';
 import { MessageErreur } from '../components/EtatsAffichage';
+import { IconeAjouter, IconeHorloge, IconeRetour } from '../components/Icones';
 
 export default function CreerIncident() {
   const navigate = useNavigate();
+  const [parametres] = useSearchParams();
   const [postes, setPostes] = useState([]);
   const [description, setDescription] = useState('');
   const [priorite, setPriorite] = useState('MOYENNE');
-  const [posteId, setPosteId] = useState('');
+  const [posteId, setPosteId] = useState(parametres.get('posteId') || '');
   const [technicienAssigne, setTechnicienAssigne] = useState('');
   const [erreur, setErreur] = useState(null);
   const [enCours, setEnCours] = useState(false);
@@ -48,59 +51,89 @@ export default function CreerIncident() {
 
   return (
     <section>
-      <h1>Signaler un incident</h1>
-      {erreur && <MessageErreur message={erreur} />}
-      <form className="formulaire" onSubmit={soumettre}>
-        <label>
-          Description du problème
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-            rows={4}
-          />
-        </label>
+      <EntetePage
+        retour={
+          <Link to="/incidents" className="lien-retour">
+            <IconeRetour taille={16} /> Retour aux incidents
+          </Link>
+        }
+        titre="Signaler un incident"
+        sousTitre="Décrivez le problème rencontré sur un poste du département."
+      />
 
-        <label>
-          Poste concerné
-          <select value={posteId} onChange={(e) => setPosteId(e.target.value)} required>
-            <option value="">— Sélectionner un poste —</option>
-            {postes.map((poste) => (
-              <option key={poste.id} value={poste.id}>
-                {poste.numero} ({poste.etat})
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="grille-formulaire">
+        <form className="panneau formulaire" onSubmit={soumettre}>
+          <h2>Détails du signalement</h2>
+          {erreur && <MessageErreur message={erreur} />}
 
-        {posteEstHorsService && (
-          <p className="alerte-poste" role="status">
-            Attention : ce poste est déjà <strong>HORS_SERVICE</strong>.
-          </p>
-        )}
+          <label>
+            Description du problème
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+              rows={5}
+              placeholder="Ex. : l’écran reste noir au démarrage…"
+            />
+          </label>
 
-        <label>
-          Priorité
-          <select value={priorite} onChange={(e) => setPriorite(e.target.value)}>
-            <option value="HAUTE">Haute</option>
-            <option value="MOYENNE">Moyenne</option>
-            <option value="BASSE">Basse</option>
-          </select>
-        </label>
+          <div className="formulaire__rangee">
+            <label>
+              Poste concerné
+              <select value={posteId} onChange={(e) => setPosteId(e.target.value)} required>
+                <option value="">— Sélectionner un poste —</option>
+                {postes.map((poste) => (
+                  <option key={poste.id} value={poste.id}>
+                    {poste.numero} ({poste.etat})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Priorité
+              <select value={priorite} onChange={(e) => setPriorite(e.target.value)}>
+                <option value="HAUTE">Haute</option>
+                <option value="MOYENNE">Moyenne</option>
+                <option value="BASSE">Basse</option>
+              </select>
+            </label>
+          </div>
 
-        <label>
-          Technicien assigné (optionnel)
-          <input
-            type="text"
-            value={technicienAssigne}
-            onChange={(e) => setTechnicienAssigne(e.target.value)}
-          />
-        </label>
+          {posteEstHorsService && (
+            <p className="alerte-poste" role="status">
+              Attention : ce poste est déjà <strong>HORS_SERVICE</strong>.
+            </p>
+          )}
 
-        <button type="submit" className="bouton bouton--principal" disabled={enCours}>
-          {enCours ? 'Envoi…' : 'Signaler l’incident'}
-        </button>
-      </form>
+          <label>
+            Technicien assigné (optionnel)
+            <input
+              type="text"
+              value={technicienAssigne}
+              onChange={(e) => setTechnicienAssigne(e.target.value)}
+              placeholder="Nom du technicien"
+            />
+          </label>
+
+          <button type="submit" className="bouton bouton--principal bouton--large" disabled={enCours}>
+            <IconeAjouter />
+            {enCours ? 'Envoi en cours…' : 'Envoyer le signalement'}
+          </button>
+        </form>
+
+        <aside className="panneau panneau--conseils">
+          <h2>Avant de signaler</h2>
+          <ul className="liste-conseils">
+            <li>Précisez le local et le numéro du poste concerné.</li>
+            <li>Décrivez les symptômes observés et leur fréquence.</li>
+            <li>Une priorité haute déclenche une prise en charge rapide.</li>
+          </ul>
+          <div className="conseil-note">
+            <IconeHorloge />
+            <p>Vous pourrez suivre et mettre à jour le statut depuis la fiche de l’incident.</p>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }

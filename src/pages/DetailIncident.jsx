@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { BadgeEtatPoste, BadgePriorite, BadgeStatut } from '../components/Badges';
+import EntetePage from '../components/EntetePage';
 import Chargement, { MessageErreur } from '../components/EtatsAffichage';
 import HistoriqueStatuts from '../components/HistoriqueStatuts';
+import { IconeHorloge, IconePoste, IconeRetour } from '../components/Icones';
 
 const STATUTS = ['OUVERT', 'ASSIGNE', 'EN_COURS', 'RESOLU', 'FERME'];
 
@@ -12,46 +15,61 @@ export default function DetailIncident() {
   const [poste, setPoste] = useState(null);
   const [historique, setHistorique] = useState([]);
   const [erreur, setErreur] = useState(null);
+  const [erreurAction, setErreurAction] = useState(null);
+  const [miseAJour, setMiseAJour] = useState(false);
 
-  useEffect(() => {
-    let annule = false;
-
-    async function chargerDonnees() {
-      try {
-        const incidentCharge = await api.trouverIncident(id);
-        const [posteCharge, historiqueCharge] = await Promise.all([
+  const charger = useCallback(() => {
+    api
+      .trouverIncident(id)
+      .then((incidentCharge) =>
+        Promise.all([
           api.trouverPoste(incidentCharge.posteId),
           api.listerHistoriqueIncident(id),
-        ]);
-        if (!annule) {
-          setIncident(incidentCharge);
-          setPoste(posteCharge);
-          setHistorique(historiqueCharge);
-        }
-      } catch (e) {
-        if (!annule) setErreur(e.message);
-      }
-    }
-
-    chargerDonnees();
-    return () => {
-      annule = true;
-    };
+        ]).then(([posteCharge, historiqueCharge]) => ({
+          incidentCharge,
+          posteCharge,
+          historiqueCharge,
+        })),
+      )
+      .then(({ incidentCharge, posteCharge, historiqueCharge }) => {
+        setErreur(null);
+        setIncident(incidentCharge);
+        setPoste(posteCharge);
+        setHistorique(historiqueCharge);
+      })
+      .catch((e) => setErreur(e.message));
   }, [id]);
 
+  useEffect(() => {
+    charger();
+  }, [charger]);
+
   async function changerStatut(nouveauStatut) {
-    setErreur(null);
+    setErreurAction(null);
+    setMiseAJour(true);
     try {
-      const miseAJour = await api.changerStatutIncident(id, nouveauStatut);
+      const resultat = await api.changerStatutIncident(id, nouveauStatut);
+      setIncident(resultat);
       const historiqueAJour = await api.listerHistoriqueIncident(id);
-      setIncident(miseAJour);
       setHistorique(historiqueAJour);
     } catch (e) {
-      setErreur(e.message);
+      setErreurAction(e.message);
+    } finally {
+      setMiseAJour(false);
     }
   }
 
-  if (erreur && !incident) return <MessageErreur message={erreur} />;
+  if (erreur && !incident) {
+    return (
+      <MessageErreur
+        message={erreur}
+        onReessayer={() => {
+          setErreur(null);
+          charger();
+        }}
+      />
+    );
+  }
   if (!incident) return <Chargement />;
 
   const estFerme = incident.statut === 'FERME';
@@ -59,12 +77,16 @@ export default function DetailIncident() {
 
   return (
     <section>
-      <Link to="/incidents" className="lien-retour">
-        ← Retour aux incidents
-      </Link>
-      <h1>Incident #{incident.id}</h1>
-      {erreur && <MessageErreur message={erreur} />}
-      <p className="description-incident">{incident.description}</p>
+      <EntetePage
+        retour={
+          <Link to="/incidents" className="lien-retour">
+            <IconeRetour taille={16} /> Retour aux incidents
+          </Link>
+        }
+        titre={`Incident #${incident.id}`}
+        sousTitre={incident.description}
+        actions={<BadgeStatut statut={incident.statut} />}
+      />
 
       {posteEstHorsService && (
         <p className="alerte-poste" role="status">
@@ -73,46 +95,56 @@ export default function DetailIncident() {
         </p>
       )}
 
-      <dl className="fiche-details">
-        <dt>Priorité</dt>
-        <dd>{incident.priorite}</dd>
-        <dt>Statut</dt>
-        <dd>{incident.statut}</dd>
-        <dt>Poste</dt>
-        <dd>
-          {poste ? (
-            <>
-              {poste.numero}{' '}
-              <span className={`badge badge--${posteEstHorsService ? 'danger' : 'succes'}`}>
-                {poste.etat}
+      <div className="grille-detail">
+        <div className="panneau">
+          <h2>Fiche de l’incident</h2>
+          <dl className="fiche-details">
+            <dt>Priorité</dt>
+            <dd><BadgePriorite priorite={incident.priorite} /></dd>
+            <dt>Statut</dt>
+            <dd><BadgeStatut statut={incident.statut} /></dd>
+            <dt>Poste</dt>
+            <dd>
+              <span className="valeur-avec-icone">
+                <IconePoste taille={16} />
+                {poste ? `${poste.numero} — ` : ''}
+                {poste ? <BadgeEtatPoste etat={poste.etat} /> : 'Poste introuvable'}
               </span>
-            </>
-          ) : (
-            '—'
-          )}
-        </dd>
-        <dt>Signalé le</dt>
-        <dd>{new Date(incident.dateSignalement).toLocaleString('fr-CA')}</dd>
-        <dt>Technicien assigné</dt>
-        <dd>{incident.technicienAssigne || 'Aucun'}</dd>
-      </dl>
+            </dd>
+            <dt>Signalé le</dt>
+            <dd>
+              <span className="valeur-avec-icone">
+                <IconeHorloge taille={16} />
+                {new Date(incident.dateSignalement).toLocaleString('fr-CA')}
+              </span>
+            </dd>
+            <dt>Technicien assigné</dt>
+            <dd>{incident.technicienAssigne || 'Aucun'}</dd>
+          </dl>
+        </div>
 
-      <div className="actions-statut">
-        <p>Changer le statut :</p>
-        {STATUTS.map((statut) => (
-          <button
-            key={statut}
-            className="bouton"
-            disabled={statut === incident.statut || estFerme}
-            onClick={() => changerStatut(statut)}
-          >
-            {statut}
-          </button>
-        ))}
+        <div className="panneau panneau--actions">
+          <h2>Changer le statut</h2>
+          <p className="sous-titre">La transition est enregistrée par l’API.</p>
+          {erreurAction && <p className="resultats-compteur__erreur" role="alert">{erreurAction}</p>}
+          <div className="actions-statut">
+            {STATUTS.map((statut) => (
+              <button
+                key={statut}
+                type="button"
+                className={`bouton${statut === incident.statut ? ' bouton--actif' : ''}`}
+                disabled={statut === incident.statut || estFerme || miseAJour}
+                onClick={() => changerStatut(statut)}
+              >
+                {statut}
+              </button>
+            ))}
+          </div>
+          {estFerme && (
+            <p className="etat-info">Incident fermé : le statut ne peut plus être modifié.</p>
+          )}
+        </div>
       </div>
-      {estFerme && (
-        <p className="etat-info">Incident fermé : le statut ne peut plus être modifié.</p>
-      )}
 
       <HistoriqueStatuts historique={historique} />
     </section>
