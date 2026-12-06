@@ -41,6 +41,8 @@ export const api = {
   // Incidents
   listerIncidents: () => appel('/incidents'),
   trouverIncident: (id) => appel(`/incidents/${id}`),
+  // Historique horodaté des transitions de statut d'un incident (Feature #1)
+  listerHistoriqueIncident: (id) => appel(`/incidents/${id}/historique`),
   creerIncident: (donnees) =>
     appel('/incidents', { method: 'POST', body: JSON.stringify(donnees) }),
   changerStatutIncident: (id, statut) =>
