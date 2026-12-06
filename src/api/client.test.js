@@ -114,6 +114,7 @@ describe('api client', () => {
     await api.listerPostes(2);
     await api.trouverPoste(5);
     await api.listerIncidents();
+    await api.listerIncidents({ localId: 1, dateDebut: '2026-12-01', recherche: 'ecran' });
     await api.trouverIncident(7);
     await api.listerHistoriqueIncident(7);
     await api.creerIncident({ description: 'Test' });
@@ -121,6 +122,10 @@ describe('api client', () => {
     await api.assignerTechnicien(7, 'Alice');
 
     expect(fetchMock).toHaveBeenCalledWith('/api/postes?localId=2', expect.any(Object));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/incidents?localId=1&dateDebut=2026-12-01&recherche=ecran',
+      expect.any(Object),
+    );
     expect(fetchMock).toHaveBeenCalledWith('/api/incidents/7/historique', expect.any(Object));
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/incidents/7/statut',
