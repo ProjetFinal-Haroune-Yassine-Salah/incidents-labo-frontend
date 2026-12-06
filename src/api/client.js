@@ -43,4 +43,14 @@ export const api = {
     appel(`/incidents/${id}/statut`, { method: 'PATCH', body: JSON.stringify({ statut }) }),
   assignerTechnicien: (id, technicien) =>
     appel(`/incidents/${id}/assigner`, { method: 'PATCH', body: JSON.stringify({ technicien }) }),
+   // Lien de téléchargement du CSV (Feature 6)
+   urlExportCsv: (filtres = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filtres).forEach(([cle, valeur]) => {
+      if (valeur) params.append(cle, valeur);
+    });
+    const requete = params.toString();
+    return `${BASE_URL}/incidents/export${requete ? `?${requete}` : ''}`;
+  },
+  
 };

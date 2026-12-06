@@ -28,13 +28,23 @@ export default function ListeIncidents() {
   if (erreur) return <MessageErreur message={erreur} />;
   if (!incidents) return <Chargement />;
 
+  const urlExport = api.urlExportCsv({
+    statut: filtreStatut === 'TOUS' ? null : filtreStatut,
+    priorite: filtrePriorite === 'TOUTES' ? null : filtrePriorite,
+  });
+
   return (
     <section>
       <div className="entete-page">
         <h1>Incidents</h1>
-        <Link className="bouton bouton--principal" to="/incidents/nouveau">
-          + Signaler un incident
-        </Link>
+        <div className="actions-entete">
+          <a className="bouton bouton--secondaire" href={urlExport} download>
+            Exporter en CSV
+          </a>
+          <Link className="bouton bouton--principal" to="/incidents/nouveau">
+            + Signaler un incident
+          </Link>
+        </div>
       </div>
 
       <div className="barre-filtres">
