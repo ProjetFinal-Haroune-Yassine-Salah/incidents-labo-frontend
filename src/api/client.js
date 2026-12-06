@@ -1,12 +1,30 @@
 const BASE_URL = '/api';
 
+async function lireCorpsTexteOuJson(reponse) {
+  if (typeof reponse.text === 'function') {
+    const texte = await reponse.text();
+    if (!texte) return null;
+    try {
+      return JSON.parse(texte);
+    } catch {
+      return texte;
+    }
+  }
+  return reponse.json();
+}
+
 async function extraireErreur(reponse) {
   let message = `Erreur ${reponse.status}`;
   try {
-    const corps = await reponse.json();
-    message = corps.message || message;
+    const corps = await lireCorpsTexteOuJson(reponse);
+    if (typeof corps === 'string') {
+      if (!corps.includes('<')) message = corps;
+    } else if (corps) {
+      // Le backend Spring peut renvoyer { "erreur": "..." } ou { "message": "..." }.
+      message = corps.erreur || corps.message || corps.error || message;
+    }
   } catch {
-    // Le corps n'était pas du JSON, on garde le message par défaut.
+    // Corps illisible : on conserve le message par défaut.
   }
   return new Error(message);
 }
@@ -29,6 +47,17 @@ async function appel(chemin, options = {}) {
   return traiterReponse(reponse);
 }
 
+function construireRequete(filtres = {}) {
+  const parametres = new URLSearchParams();
+  Object.entries(filtres).forEach(([cle, valeur]) => {
+    if (valeur !== null && valeur !== undefined && valeur !== '') {
+      parametres.append(cle, valeur);
+    }
+  });
+  const requete = parametres.toString();
+  return requete ? `?${requete}` : '';
+}
+
 export const api = {
   // Locaux
   listerLocaux: () => appel('/locaux'),
@@ -49,17 +78,8 @@ export const api = {
     appel(`/incidents/${id}/statut`, { method: 'PATCH', body: JSON.stringify({ statut }) }),
   assignerTechnicien: (id, technicien) =>
     appel(`/incidents/${id}/assigner`, { method: 'PATCH', body: JSON.stringify({ technicien }) }),
-  // Lien de téléchargement du CSV (Feature 6)
-  urlExportCsv: (filtres = {}) => {
-    const params = new URLSearchParams();
-    Object.entries(filtres).forEach(([cle, valeur]) => {
-      if (valeur !== null && valeur !== undefined && valeur !== '') {
-        params.append(cle, valeur);
-      }
-    });
-    const requete = params.toString();
-    return `${BASE_URL}/incidents/export${requete ? `?${requete}` : ''}`;
-  },
+  // Lien et téléchargement du CSV (Feature #6)
+  urlExportCsv: (filtres = {}) => `${BASE_URL}/incidents/export${construireRequete(filtres)}`,
   exporterIncidentsCsv: async (filtres = {}) => {
     const reponse = await fetch(api.urlExportCsv(filtres));
     if (!reponse.ok) {
