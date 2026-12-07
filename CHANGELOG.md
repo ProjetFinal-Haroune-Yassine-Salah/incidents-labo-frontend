@@ -3,6 +3,11 @@
 Toutes les modifications notables de ce projet sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.1] - 2026-12-07
+
+### Corrigé
+- Affichage du nom du local devant chaque poste dans le sélecteur de création d'incident (ex. `S-021 — Poste 1`) — CORRECTIF (PATCH)
+
 ## [1.1.0] - 2026-12-07
 
 ### Ajouté
