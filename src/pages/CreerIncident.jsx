@@ -9,6 +9,7 @@ export default function CreerIncident() {
   const navigate = useNavigate();
   const [parametres] = useSearchParams();
   const [postes, setPostes] = useState([]);
+  const [locaux, setLocaux] = useState([]);
   const [description, setDescription] = useState('');
   const [priorite, setPriorite] = useState('MOYENNE');
   const [posteId, setPosteId] = useState(parametres.get('posteId') || '');
@@ -17,10 +18,19 @@ export default function CreerIncident() {
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
-    api
-      .listerPostes()
-      .then(setPostes)
-      .catch((e) => setErreur(e.message));
+    let actif = true;
+    Promise.all([api.listerPostes(), api.listerLocaux()])
+      .then(([postesCharges, locauxCharges]) => {
+        if (!actif) return;
+        setPostes(postesCharges);
+        setLocaux(locauxCharges);
+      })
+      .catch((e) => {
+        if (actif) setErreur(e.message);
+      });
+    return () => {
+      actif = false;
+    };
   }, []);
 
   async function soumettre(evenement) {
@@ -46,6 +56,7 @@ export default function CreerIncident() {
     }
   }
 
+  const locauxParId = Object.fromEntries(locaux.map((l) => [l.id, l.nom]));
   const posteSelectionne = postes.find((p) => String(p.id) === String(posteId));
   const posteEstHorsService = posteSelectionne?.etat === 'HORS_SERVICE';
 
@@ -82,11 +93,15 @@ export default function CreerIncident() {
               Poste concerné
               <select value={posteId} onChange={(e) => setPosteId(e.target.value)} required>
                 <option value="">— Sélectionner un poste —</option>
-                {postes.map((poste) => (
-                  <option key={poste.id} value={poste.id}>
-                    {poste.numero} ({poste.etat})
-                  </option>
-                ))}
+                {postes.map((poste) => {
+                  const nomLocal = locauxParId[poste.localId];
+                  const libellePoste = nomLocal ? `${nomLocal} — ${poste.numero}` : poste.numero;
+                  return (
+                    <option key={poste.id} value={poste.id}>
+                      {libellePoste} ({poste.etat})
+                    </option>
+                  );
+                })}
               </select>
             </label>
             <label>
