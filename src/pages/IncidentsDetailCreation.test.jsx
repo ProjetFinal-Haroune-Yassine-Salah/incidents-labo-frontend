@@ -81,6 +81,19 @@ describe('CreerIncident et DetailIncident', () => {
     expect(await screen.findByText('Poste requis')).toBeTruthy();
   });
 
+  it('affiche une erreur si le chargement initial des postes echoue', async () => {
+    vi.spyOn(api, 'listerPostes').mockRejectedValue(new Error('Erreur réseau postes'));
+    vi.spyOn(api, 'listerLocaux').mockResolvedValue([]);
+
+    render(
+      <MemoryRouter initialEntries={['/incidents/nouveau']}>
+        <CreerIncident />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Erreur réseau postes')).toBeTruthy();
+  });
+
   it('affiche detail incident, alerte HORS_SERVICE, historique et met a jour le statut', async () => {
     vi.spyOn(api, 'trouverIncident').mockResolvedValue({
       id: 9,
