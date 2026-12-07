@@ -13,8 +13,11 @@ describe('CreerIncident et DetailIncident', () => {
 
   it('preselectionne le poste via query param, alerte si HORS_SERVICE et soumet', async () => {
     vi.spyOn(api, 'listerPostes').mockResolvedValue([
-      { id: 1, numero: 'Poste 1', etat: 'FONCTIONNEL' },
-      { id: 2, numero: 'Poste 2', etat: 'HORS_SERVICE' },
+      { id: 1, numero: 'Poste 1', etat: 'FONCTIONNEL', localId: 1 },
+      { id: 2, numero: 'Poste 2', etat: 'HORS_SERVICE', localId: 1 },
+    ]);
+    vi.spyOn(api, 'listerLocaux').mockResolvedValue([
+      { id: 1, nom: 'S-021', batiment: 'S' },
     ]);
     const spyCreer = vi.spyOn(api, 'creerIncident').mockResolvedValue({ id: 42 });
 
@@ -28,7 +31,7 @@ describe('CreerIncident et DetailIncident', () => {
     );
 
     expect(await screen.findByText(/ce poste est déjà/i)).toBeTruthy();
-    expect(screen.getByText('Poste 2 (HORS_SERVICE)')).toBeTruthy();
+    expect(screen.getByText('S-021 — Poste 2 (HORS_SERVICE)')).toBeTruthy();
     expect(screen.queryByText('Poste Poste 2 (HORS_SERVICE)')).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Description du problème'), {
@@ -57,6 +60,7 @@ describe('CreerIncident et DetailIncident', () => {
     vi.spyOn(api, 'listerPostes').mockResolvedValue([
       { id: 1, numero: 'Poste 1', etat: 'FONCTIONNEL' },
     ]);
+    vi.spyOn(api, 'listerLocaux').mockResolvedValue([]);
     vi.spyOn(api, 'creerIncident').mockRejectedValue(new Error('Poste requis'));
 
     const { container } = render(
