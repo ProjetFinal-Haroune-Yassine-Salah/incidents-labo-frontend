@@ -3,7 +3,7 @@
 Toutes les modifications notables de ce projet sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [1.1.0] - à compléter au tag
+## [1.1.0] - 2026-12-07
 
 ### Ajouté
 - Historique des statuts dans le détail d'un incident (Feature 1) — MINEUR
@@ -12,7 +12,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 - Alerte quand un poste est hors service à la création et dans le détail d'un incident (Feature 5) — MINEUR
 - Bouton « Exporter en CSV » qui garde les filtres sélectionnés (Feature 6) — MINEUR
 
-## [1.0.0] - à compléter au tag
+## [1.0.0] - 2026-12-06
 
 ### Modifié
 - Refonte visuelle et structurelle : identité LaboPulse (nom, logo SVG), thème sombre,
