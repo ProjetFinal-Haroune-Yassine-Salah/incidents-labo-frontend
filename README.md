@@ -1,7 +1,7 @@
 # LaboPulse — incidents-labo-frontend
 
 ![Frontend CI/CD](https://github.com/ProjetFinal-Haroune-Yassine-Salah/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=projetfinal-haroune-yassine-salah&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ProjetFinal-Haroune-Yassine-Salah_incidents-labo-frontend)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=ProjetFinal-Haroune-Yassine-Salah_incidents-labo-frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ProjetFinal-Haroune-Yassine-Salah_incidents-labo-frontend)
 
 **LaboPulse** est l'interface React (Vite) de suivi des incidents sur les postes informatiques des laboratoires du Cégep :
 consulter les locaux et leurs postes, signaler un incident, suivre sa résolution et voir les statistiques par local.
