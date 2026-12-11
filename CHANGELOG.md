@@ -3,6 +3,12 @@
 Toutes les modifications notables de ce projet sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.2] - 2026-12-10
+
+### Corrigé
+- Pipeline CI/CD : mise à jour de `sonarqube-scan-action@v6`, notes de release automatiques, nettoyage du workflow — CORRECTIF (PATCH)
+- Correction du badge Quality Gate SonarCloud dans `README.md`
+
 ## [1.1.1] - 2026-12-07
 
 ### Corrigé
